@@ -1,0 +1,165 @@
+{
+ "film": "Dikenli Şemsiye (notlardan kurulmuş örnek)",
+ "hedef_sure_sn": 28,
+ "varliklar": {
+  "kirpi": {
+   "tur": "karakter",
+   "boy": 1.0
+  },
+  "fare": {
+   "tur": "karakter",
+   "boy": 0.5
+  },
+  "yaprak": {
+   "tur": "nesne",
+   "boy": 0.8
+  }
+ },
+ "cekimler": [
+  {
+   "id": "S01",
+   "sure": 5,
+   "baglac": "kurulum",
+   "gorunen": [
+    "kirpi",
+    "yaprak"
+   ],
+   "eylem": {
+    "yapan": "kirpi",
+    "ne": "kırmızı yaprağı başının üstünde tutarak yağmurda yürür"
+   },
+   "bas": {
+    "yaprak": {
+     "kimde": "kirpi",
+     "yer": "kirpinin üstünde"
+    },
+    "kirpi": {
+     "yaninda": "kimse yok"
+    }
+   }
+  },
+  {
+   "id": "S02",
+   "sure": 4,
+   "baglac": "tetik",
+   "gorunen": [
+    "fare"
+   ],
+   "eylem": {
+    "yapan": "fare",
+    "ne": "yağmurda titreyerek oturur"
+   },
+   "bas": {
+    "fare": {
+     "durum": "ıslak",
+     "ustunde": "hiçbir şey yok"
+    }
+   }
+  },
+  {
+   "id": "S03",
+   "sure": 6,
+   "baglac": "bu_yuzden",
+   "neden": [
+    "S02"
+   ],
+   "gorunen": [
+    "kirpi",
+    "fare",
+    "yaprak"
+   ],
+   "eylem": {
+    "yapan": "kirpi",
+    "ne": "fareyi görür ve yanına gelir",
+    "etki": [
+     "kirpi"
+    ]
+   },
+   "bas": {
+    "kirpi": {
+     "yaninda": "kimse yok"
+    },
+    "yaprak": {
+     "kimde": "kirpi",
+     "yer": "kirpinin üstünde"
+    }
+   },
+   "son": {
+    "kirpi": {
+     "yaninda": "fare"
+    }
+   }
+  },
+  {
+   "id": "S04",
+   "sure": 6,
+   "baglac": "bu_yuzden",
+   "neden": [
+    "S03"
+   ],
+   "tasiyici": true,
+   "gorunen": [
+    "kirpi",
+    "fare",
+    "yaprak"
+   ],
+   "eylem": {
+    "yapan": "kirpi",
+    "ne": "yaprağı farenin üstüne doğru eğer",
+    "etki": [
+     "yaprak",
+     "fare"
+    ]
+   },
+   "bas": {
+    "yaprak": {
+     "yer": "kirpinin üstünde"
+    },
+    "fare": {
+     "ustunde": "hiçbir şey yok"
+    }
+   },
+   "son": {
+    "yaprak": {
+     "yer": "ikisinin üstünde"
+    },
+    "fare": {
+     "ustunde": "yaprak"
+    }
+   }
+  },
+  {
+   "id": "S06",
+   "sure": 7,
+   "baglac": "bu_yuzden",
+   "neden": [
+    "S04"
+   ],
+   "gecis": "cozulme",
+   "atlama": "yağmur dindi, güneş çıktı",
+   "gorunen": [
+    "kirpi",
+    "fare",
+    "yaprak"
+   ],
+   "eylem": {
+    "yapan": "kirpi",
+    "ne": "fareyle yan yana güneşte yürür"
+   },
+   "bas": {
+    "kirpi": {
+     "yaninda": "fare"
+    },
+    "fare": {
+     "durum": "kuru"
+    },
+    "yaprak": {
+     "kimde": "kirpi"
+    }
+   },
+   "atlama_degisen": [
+    "fare.durum"
+   ]
+  }
+ ]
+}
