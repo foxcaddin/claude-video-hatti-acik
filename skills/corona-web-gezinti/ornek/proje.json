@@ -1,0 +1,22 @@
+{
+  "sahne": "sahne/ornek.max",
+  "referans": "sahne/cizim",
+  "max": "",
+  "atla": ["Plan_*"],
+  "ayriGrup": [ { "ad": "mutfak", "desen": ["Mutfak_*"] }, { "ad": "tablo", "desen": ["Tablo_*"] } ],
+  "bitki": ["Bitki_*"],
+  "disari": ["Dis_Manzara*"],
+  "odalar": [
+    { "no": 1, "ad": "Salon", "dikdortgenler": [[0, 0, 505, 400]], "zAlt": 0, "zUst": 270, "ev": 1.0, "baslangic": [420, 100, -40] },
+    { "no": 2, "ad": "Mutfak", "dikdortgenler": [[505, 0, 810, 400]], "zAlt": 0, "zUst": 270, "ev": 1.8, "baslangic": [560, 100, 30] }
+  ],
+  "duzlemler": [
+    { "no": 1, "ad": "zemin", "normal": [0, 0, 1], "d": 0, "tol": 0.3, "malzeme": ["Parke"], "agirlik": 1.6 },
+    { "no": 2, "ad": "ayna", "normal": [0, -1, 0], "d": -398.1, "tol": 0.3, "malzeme": ["Ayna"], "agirlik": 1.0, "keskin": true },
+    { "no": 3, "ad": "tezgah", "normal": [0, 0, 1], "d": 90, "tol": 0.3, "malzeme": ["Tezgah_Koyu"], "agirlik": 1.0 }
+  ],
+  "pisirme": { "sayfa": 1024, "gecisDeneme": 4, "gecisSon": 24, "isciler": ["P"] },
+  "kameralar": "Sunum_*",
+  "kameraBoyut": [800, 450],
+  "baslik": "Ornek gezinti"
+}

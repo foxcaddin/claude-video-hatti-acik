@@ -1,0 +1,39 @@
+﻿// Rasterises <Kok>\ham and compares normals and uv pixel by pixel with Corona's own geometry elements. Called by aov.ps1. C# 5.
+using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Text; using System.Threading.Tasks;
+public static class AovKars {
+ static float[] F(string p){ byte[] b=File.ReadAllBytes(p); float[] a=new float[b.Length/4]; Buffer.BlockCopy(b,0,a,0,b.Length); return a; }
+ static float[] K,N,UV; static uint[] T; static ushort[] M; public static int W,H;
+ public static int[] Tri; public static float[] Bw, Z; // piksel basina ucgen, barisentrik
+ public static void Yukle(string d){ K=F(d+"\\konum.f32"); N=F(d+"\\normal.f32"); UV=F(d+"\\uv.f32"); byte[] b=File.ReadAllBytes(d+"\\ucgen.u32"); T=new uint[b.Length/4]; Buffer.BlockCopy(b,0,T,0,b.Length); b=File.ReadAllBytes(d+"\\ucgen_malzeme.u16"); M=new ushort[b.Length/2]; Buffer.BlockCopy(b,0,M,0,b.Length); }
+ // sikistirilmamis float TIFF (oiiotool -d float --compression none --scanline), 3 kanal
+ static float[] Ppm(string p){ byte[] b=File.ReadAllBytes(p); int i=BitConverter.ToInt32(b,4),n=BitConverter.ToUInt16(b,i),w=0,h=0; long[] of=null; for(int k=0;k<n;k++){ int e=i+2+12*k; int tg=BitConverter.ToUInt16(b,e),ty=BitConverter.ToUInt16(b,e+2),ct=BitConverter.ToInt32(b,e+4); int sz=ty==3?2:4; int o=ct*sz<=4?e+8:BitConverter.ToInt32(b,e+8); Func<int,long> al=q=>ty==3?BitConverter.ToUInt16(b,o+2*q):BitConverter.ToUInt32(b,o+4*q); if(tg==256) w=(int)al(0); if(tg==257) h=(int)al(0); if(tg==273){ of=new long[ct]; for(int q=0;q<ct;q++) of[q]=al(q); } if(tg==278) RPS=(int)al(0); }
+  float[] a=new float[w*h*3]; int sb=w*3*4; for(int y=0;y<h;y++) Buffer.BlockCopy(b,(int)of[y/RPS]+(y%RPS)*sb,a,y*sb,sb); return a; }
+ static int RPS; // ozel: atlanacak malzemeler (saydam/doku delikli); cizimde yoktur (arkasi gorunur) degil: ayni isikla kapatir, karsilastirmada atlanir
+ public static void Ciz(int w,int h,double[] goz,double[] sag,double[] yuk,double[] ile,double fovx,double yakin){
+  W=w;H=h; Tri=Enumerable.Repeat(-1,w*h).ToArray(); Bw=new float[w*h*2]; Z=Enumerable.Repeat(1e30f,w*h).ToArray(); double f=w/2.0/Math.Tan(fovx*Math.PI/360); int nv=K.Length/3; double[] cx=new double[nv],cy=new double[nv],cz=new double[nv];
+  Parallel.For(0,nv,i=>{ double x=K[i*3]-goz[0],y=K[i*3+1]-goz[1],z=K[i*3+2]-goz[2]; cx[i]=x*sag[0]+y*sag[1]+z*sag[2]; cy[i]=x*yuk[0]+y*yuk[1]+z*yuk[2]; cz[i]=x*ile[0]+y*ile[1]+z*ile[2]; });
+  int band=16; Parallel.For(0,(h+band-1)/band,bn=>{ int y0=bn*band,y1=Math.Min(h,y0+band); double[] p=new double[12], q=new double[12];
+   for(int t=0;t<T.Length/3;t++){ int a=(int)T[t*3],b=(int)T[t*3+1],c=(int)T[t*3+2]; double nr=Math.Max(0.1,yakin); if(cz[a]<nr&&cz[b]<nr&&cz[c]<nr) continue;
+    // isin-ucgen: duzlem denklemi ile (kirpma gerekmez); piksel kutusu yalniz tumu ondeyse hesaplanir
+    int px0=0,px1=w-1,py0=y0,py1=y1-1; if(cz[a]>=nr&&cz[b]>=nr&&cz[c]>=nr){ double sx0=1e30,sx1=-1e30,sy0=1e30,sy1=-1e30; foreach(int v in new[]{a,b,c}){ double sx=w/2.0+f*cx[v]/cz[v],sy=h/2.0-f*cy[v]/cz[v]; sx0=Math.Min(sx0,sx); sx1=Math.Max(sx1,sx); sy0=Math.Min(sy0,sy); sy1=Math.Max(sy1,sy); } if(sx1<0||sx0>w||sy1<y0||sy0>y1) continue; px0=Math.Max(0,(int)Math.Floor(sx0-0.5)); px1=Math.Min(w-1,(int)Math.Ceiling(sx1)); py0=Math.Max(y0,(int)Math.Floor(sy0-0.5)); py1=Math.Min(y1-1,(int)Math.Ceiling(sy1)); }
+    double e1x=cx[b]-cx[a],e1y=cy[b]-cy[a],e1z=cz[b]-cz[a],e2x=cx[c]-cx[a],e2y=cy[c]-cy[a],e2z=cz[c]-cz[a]; double tx=-cx[a],ty=-cy[a],tz=-cz[a]; double qx=ty*e1z-tz*e1y,qy=tz*e1x-tx*e1z,qz=tx*e1y-ty*e1x;
+    for(int y=py0;y<=py1;y++) for(int x=px0;x<=px1;x++){ double dx=(x+0.5-w/2.0)/f,dy=(h/2.0-y-0.5)/f,dz=1; double hx=dy*e2z-dz*e2y,hy=dz*e2x-dx*e2z,hz=dx*e2y-dy*e2x; double de=e1x*hx+e1y*hy+e1z*hz; if(Math.Abs(de)<1e-14) continue; double iv=1/de,u=(tx*hx+ty*hy+tz*hz)*iv; if(u<-1e-9||u>1+1e-9) continue; double vv=(dx*qx+dy*qy+dz*qz)*iv; if(vv<-1e-9||u+vv>1+1e-9) continue; double s=(e2x*qx+e2y*qy+e2z*qz)*iv; if(s<nr) continue; int o=y*w+x; if(s<Z[o]-1e-5){ Z[o]=(float)s; Tri[o]=t; Bw[o*2]=(float)u; Bw[o*2+1]=(float)vv; } } } });
+ }
+ static void Yuz(int t,double[] n){ int a=(int)T[t*3]*3,b=(int)T[t*3+1]*3,c=(int)T[t*3+2]*3; double ux=K[b]-K[a],uy=K[b+1]-K[a+1],uz=K[b+2]-K[a+2],vx=K[c]-K[a],vy=K[c+1]-K[a+1],vz=K[c+2]-K[a+2]; n[0]=uy*vz-uz*vy; n[1]=uz*vx-ux*vz; n[2]=ux*vy-uy*vx; Bir(n); }
+ static void Bir(double[] n){ double l=Math.Sqrt(n[0]*n[0]+n[1]*n[1]+n[2]*n[2]); if(l>0){ n[0]/=l; n[1]/=l; n[2]/=l; } }
+ static void Ara(int t,double u,double v,double[] n){ int a=(int)T[t*3]*3,b=(int)T[t*3+1]*3,c=(int)T[t*3+2]*3; for(int i=0;i<3;i++) n[i]=N[a+i]*(1-u-v)+N[b+i]*u+N[c+i]*v; Bir(n); }
+ static string Yz(List<double> l){ if(l.Count==0) return "yok"; l.Sort(); return string.Format("n {0} medyan {1:F3} %90 {2:F3} %99 {3:F2} | <1: %{4:F1} <3: %{5:F1} <10: %{6:F1}",l.Count,l[l.Count/2],l[(int)(l.Count*0.9)],l[(int)(l.Count*0.99)],100.0*l.Count(x=>x<1)/l.Count,100.0*l.Count(x=>x<3)/l.Count,100.0*l.Count(x=>x<10)/l.Count); }
+ static string NesneAdi(int[] ilk,string[] ad,int t){ int i=Array.BinarySearch(ilk,t); if(i<0) i=~i-1; return ad[i]; }
+ public static string Kiyas(string on,bool[] atla,string[] malAd,int[] ilk,string[] nesAd){
+  float[] ns=Ppm(on+"_nsh.tif"),ng=Ppm(on+"_ngeo.tif"),uv=Ppm(on+"_uvw.tif"); var aS=new List<double>(); var aG=new List<double>(); var aGS=new List<double>(); var aU=new List<double>(); int bos=0,at=0,kenar=0; double[] f=new double[3],s=new double[3]; var kotu=new Dictionary<string,int>(); var kotuU=new Dictionary<string,int>(); byte[] im=new byte[W*H*3*3];
+  for(int y=1;y<H-1;y++) for(int x=1;x<W-1;x++){ int o=y*W+x,t=Tri[o]; if(t<0){ bos++; continue; } Yuz(t,f); Ara(t,Bw[o*2],Bw[o*2+1],s); for(int i=0;i<3;i++){ im[(y*W*3+x)*3+i]=(byte)(127.5*(f[i]+1)); im[(y*W*3+W+x)*3+i]=(byte)(127.5*(s[i]+1)); }
+   if(atla[M[t]]){ at++; continue; } // kenar pikselleri: komsuda baska yuzey
+   bool kn=false; for(int dy=-1;dy<=1&&!kn;dy++) for(int dx=-1;dx<=1;dx++){ int u=Tri[o+dy*W+dx]; if(u<0||M[u]!=M[t]||Math.Abs(Z[o+dy*W+dx]-Z[o])>Z[o]*0.05){ kn=true; break; } } if(kn){ kenar++; continue; }
+   double[] cs={ns[o*3]*2-1,ns[o*3+1]*2-1,ns[o*3+2]*2-1},cg={ng[o*3]*2-1,ng[o*3+1]*2-1,ng[o*3+2]*2-1}; Bir(cs); Bir(cg);
+   double as_=Ac(cs,s,true),ag=Ac(cg,f,true); aS.Add(as_); aG.Add(ag); aGS.Add(Ac(cg,s,true)); if(as_>10){ int k; string na=NesneAdi(ilk,nesAd,t); kotu.TryGetValue(na,out k); kotu[na]=k+1; }
+   for(int i=0;i<3;i++) im[(y*W*3+2*W+x)*3+i]=(byte)Math.Min(255,as_*8);
+   int a=(int)T[t*3]*2,b=(int)T[t*3+1]*2,c=(int)T[t*3+2]*2; double bu=Bw[o*2],bv=Bw[o*2+1],U=UV[a]*(1-bu-bv)+UV[b]*bu+UV[c]*bv,V=UV[a+1]*(1-bu-bv)+UV[b+1]*bu+UV[c+1]*bv; if(U>0.002&&U<0.998&&V>0.002&&V<0.998){ double d=Math.Max(Math.Abs(U-uv[o*3]),Math.Abs(V-uv[o*3+1])); aU.Add(d*1000); if(d>0.02){ int k; kotuU.TryGetValue(malAd[M[t]],out k); kotuU[malAd[M[t]]]=k+1; } } }
+  using(var fs=File.Create(on+"_benim.ppm")){ byte[] h=Encoding.ASCII.GetBytes("P6\n"+(W*3)+" "+H+"\n255\n"); fs.Write(h,0,h.Length); fs.Write(im,0,im.Length); }
+  return "bos "+bos+" saydam "+at+" kenar "+kenar+"\r\n  golge normali (derece) : "+Yz(aS)+"\r\n  yuz normali vs ngeo    : "+Yz(aG)+"\r\n  yumusak normal vs ngeo : "+Yz(aGS)+"\r\n  uv farki (binde)       : "+Yz(aU)+"\r\n  >10 derece: "+string.Join(", ",kotu.OrderByDescending(x=>x.Value).Take(8).Select(x=>x.Key+" "+x.Value))+"\r\n  uv>0.02: "+string.Join(", ",kotuU.OrderByDescending(x=>x.Value).Take(8).Select(x=>x.Key+" "+x.Value)); }
+ static double Ac(double[] a,double[] b,bool isaretsiz){ double d=a[0]*b[0]+a[1]*b[1]+a[2]*b[2]; if(isaretsiz) d=Math.Abs(d); return Math.Acos(Math.Max(-1,Math.Min(1,d)))*180/Math.PI; }
+}

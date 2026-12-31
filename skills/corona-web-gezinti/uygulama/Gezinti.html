@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<title>Gezinti</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23141517'/%3E%3Crect x='6' y='3' width='4' height='10' fill='%23e3a51c'/%3E%3C/svg%3E">
+<style>
+/* arayuz.css bulunamasa bile yukleme ve hata yazisi okunur */
+html,body{margin:0;height:100%;background:#0d0e10;color:#edeae3;font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;overflow:hidden}
+#tuval{position:fixed;inset:0;width:100%;height:100%;display:block;opacity:0;outline:none}
+</style>
+<link rel="stylesheet" href="kod/arayuz.css" onerror="window.GEZINTI_BICIMSIZ=true">
+<!-- veri/ayar.js: baslik, acilis yazisi, dosya adi, oda sayisi (veri_hazirla.ps1 proje.json'dan yazar); yoksa asagidaki genel yazilar kalir -->
+<script src="veri/ayar.js"></script>
+</head>
+<body>
+<canvas id="tuval" tabindex="-1" aria-label="Üç boyutlu görünüm"></canvas>
+<main id="giris" class="perde">
+  <div class="giris-ic">
+    <h1 id="baslik">Gezinti</h1>
+    <p class="giris-alt" id="metin">Mekânın içinde göz hizasından dolaşın.</p>
+    <div id="durum" class="durum">
+      <div id="yukleme" role="progressbar" aria-label="Yükleniyor" aria-valuemin="0" aria-valuemax="100">
+        <div class="cubuk"><i id="cubukDolu"></i></div>
+        <div class="yazilar"><span id="yukYazi">Açılıyor</span><span id="yukSayi"></span></div>
+      </div>
+    </div>
+    <div id="rehber"></div>
+  </div>
+</main>
+<noscript>Bu gezinti için tarayıcıda JavaScript açık olmalıdır.</noscript>
+<script>
+(function () {
+  'use strict';
+  var bitti = false, ayar = window.GEZINTI_AYAR = window.GEZINTI_AYAR || {};
+  if (ayar.baslik) { document.title = ayar.baslik; document.getElementById('baslik').textContent = ayar.baslik; }
+  if (ayar.metin) document.getElementById('metin').textContent = ayar.metin;
+  // Hata ekrani: butun dosyalardan cagrilabilir, hicbir baska dosyaya ihtiyac duymaz
+  window.GEZINTI_HATA = function (baslik, aciklama, ayrinti) {
+    if (bitti) return; bitti = true; window.GEZINTI_HATALI = true;
+    if (document.pointerLockElement) document.exitPointerLock();
+    var g = document.getElementById('giris'), i = g.querySelector('.giris-ic'); g.hidden = false; g.className = 'perde hatali'; i.textContent = '';
+    [].forEach.call(document.body.children, function (e) { if (e !== g) e.style.display = 'none'; });
+    if (window.GEZINTI_BICIMSIZ) g.style.cssText = 'position:fixed;inset:0;padding:12vh 8vw;background:#0d0e10';
+    function ek(t, c, y) { var e = document.createElement(t); if (c) e.className = c; e.textContent = y; i.appendChild(e); return e; }
+    ek('h1', '', baslik); ek('p', 'giris-alt', aciklama); if (ayrinti) ek('p', 'ayrinti', ayrinti);
+    var b = ek('button', 'dugme ana', 'Yeniden dene'); b.onclick = function () { location.reload(); }; try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); }
+  };
+  window.addEventListener('error', function (e) { if (!window.GEZINTI_YURUYOR && e.message) window.GEZINTI_HATA('Gezinti açılamadı', 'Beklenmeyen bir hata oluştu. Sayfayı yenileyin; düzelmezse tarayıcıyı güncelleyin.', e.message); });
+  window.addEventListener('unhandledrejection', function (e) { if (!window.GEZINTI_YURUYOR) window.GEZINTI_HATA('Gezinti açılamadı', 'Beklenmeyen bir hata oluştu. Sayfayı yenileyin; düzelmezse tarayıcıyı güncelleyin.', String(e.reason && e.reason.message || e.reason)); });
+  // ?taslak=1 : asil goruntu yerine carpisma haritasindan kutular (isik pisirilmeden yuruyusu ve arayuzu denemek icin)
+  var taslak = /[?&]taslak=1/.test(location.search), dosya = ['three.klasik', 'hareket', 'arayuz', taslak ? 'goruntu_taslak' : 'goruntu', 'ana'];
+  window.GEZINTI_EKSIK = function (yol) {
+    window.GEZINTI_HATA('Dosya eksik', 'Gezinti klasöründeki bir dosya bulunamadı: ' + yol + '. Klasörün tamamını aynı yerde tutun; sıkıştırılmış dosyadan açıyorsanız önce hepsini bir klasöre çıkarın.');
+  };
+  requestAnimationFrame(function () { setTimeout(function () { // once yukleme ekrani boyansin
+    if (window.GEZINTI_BICIMSIZ) return window.GEZINTI_EKSIK('kod/arayuz.css');
+    dosya.forEach(function (d) { var s = document.createElement('script'); s.src = 'kod/' + d + '.js'; s.async = false; s.onerror = function () { window.GEZINTI_EKSIK('kod/' + d + '.js'); }; document.body.appendChild(s); });
+  }, 0); });
+})();
+</script>
+</body>
+</html>
