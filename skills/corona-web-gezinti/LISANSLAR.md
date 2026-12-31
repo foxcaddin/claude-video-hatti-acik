@@ -9,4 +9,4 @@ Yöntem kaynakları (kod kopyası değil, formül): ACES eğrisinin Stephen Hill
 
 Bilgisayarda kurulu olması beklenen, burada **bulunmayan** programlar: Autodesk 3ds Max, Chaos Corona, Corona ile gelen gürültü gidericiler, Microsoft Edge veya Google Chrome.
 
-Geri kalan kod ve metinler bu deponun sahibine aittir; ayrı bir açık kaynak lisansı verilmemiştir.
+Geri kalan kod ve metinler bu deponun sahibine aittir ve deponun kökündeki `LICENSE` dosyasıyla MIT lisanslıdır.

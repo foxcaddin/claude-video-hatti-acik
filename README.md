@@ -2,7 +2,7 @@
 
 Claude Code ile kısa animasyon, Shorts ve 3ds Max işi yaparken kullandığım skill'ler, ajanlar ve araçlar. Belgeler Türkçedir.
 
-- `skills/` – senaryo, istem yazımı, ses, kurgu, kukla animasyonu 3ds Max kuralları, penceresiz Max/Corona otomasyonu, videodan sahne kurma ve tarayıcıda gezinti
+- `skills/` – senaryo, istem yazımı, ses, kurgu, kukla animasyonu, 3ds Max kuralları, penceresiz Max/Corona otomasyonu, videodan sahne kurma ve tarayıcıda gezinti
 - `agents/` – senarist, görsel yönetmen, ses tasarımcısı, kurgucu, tarayıcı ve yayın paketi ajanları
 - `tools/` – denetim, ölçüm ve kurgu betikleri (çoğu Python; bazıları ffmpeg ister)
 
@@ -22,4 +22,4 @@ Bu depo, kişisel bir çalışma deposunun ayıklanmış kopyasıdır:
 
 `skills/corona-web-gezinti` içindeki three.js parçaları MIT lisanslıdır (`LISANSLAR.md`).
 
-Geri kalanı için şimdilik bir açık kaynak lisansı verilmemiştir.
+Geri kalan her şey MIT lisanslıdır, © 2026 foxcaddin (`LICENSE`).
